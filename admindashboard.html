@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instavalue SMS | Analytics & Enquiries</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* Global Token Definitions */
+    :root {
+      --primary: #0ea5e9;
+      --primary-light: #e0f2fe;
+      --primary-dark: #0369a1;
+      --accent: #06b6d4;
+      --green: #10b981;
+      --green-light: #d1fae5;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --border: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 10px 25px -5px rgba(14, 165, 233, 0.08);
+      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Sora', sans-serif; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Layout Shell */
+    #app-container { display: flex; width: 100%; min-height: 100vh; }
+    
+    /* Sidebar Navigation */
+    .app-sidebar {
+      width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 1000;
+      padding: 24px 16px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.1rem;
+    }
+    .brand-title { font-weight: 700; font-size: 1.1rem; color: var(--text-main); line-height: 1.2; }
+    .brand-title span { color: var(--primary); }
+    .brand-title sub { display: block; font-size: 0.65rem; color: var(--text-subtle); letter-spacing: 0.05em; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .nav-group-label {
+      font-size: 0.7rem; font-weight: 700; color: var(--text-subtle);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 12px 10px 6px;
+    }
+    
+    .nav-list { list-style: none; margin-bottom: 12px; }
+    .nav-item a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      color: var(--text-muted); font-size: 0.88rem; font-weight: 600;
+      text-decoration: none; transition: all 0.2s ease;
+      margin-bottom: 2px;
+    }
+    .nav-item a:hover { background: var(--bg); color: var(--text-main); }
+    .nav-item a.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .nav-item .badge {
+      margin-left: auto; background: var(--amber); color: white;
+      font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+    }
+
+    .user-profile {
+      margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--primary-light); color: var(--primary-dark);
+      font-weight: 700; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-info { flex: 1; overflow: hidden; }
+    .user-name { font-size: 0.85rem; font-weight: 700; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+    .user-role { font-size: 0.7rem; color: var(--text-subtle); }
+
+    /* Mobile Sidebar Toggle */
+    .mobile-nav-toggle {
+      display: none; position: fixed; top: 12px; left: 12px; z-index: 1100;
+      background: var(--primary); color: white; padding: 10px; border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+    }
+    .backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4);
+      z-index: 990; backdrop-filter: blur(2px);
+    }
+
+    /* Main Section Architecture */
+    .app-main {
+      margin-left: var(--sidebar-width);
+      flex: 1; display: flex; flex-direction: column; min-width: 0;
+    }
+    
+    .topbar {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 900;
+      padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .page-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+    
+    .topbar-search { position: relative; width: 100%; max-width: 320px; }
+    .topbar-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); font-size: 0.85rem; }
+    .topbar-search input {
+      width: 100%; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 20px; padding: 8px 16px 8px 36px; font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+    .topbar-search input:focus { outline: none; background: white; border-color: var(--primary); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .btn-action {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: var(--radius-md); font-weight: 600;
+      font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-action:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); color: white; border: none; }
+    .btn-primary:hover { background: var(--primary-dark); color: white; }
+
+    /* Content Area */
+    .content-wrapper { padding: 32px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+    /* Component: Grid System */
+    .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .grid-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 1024px) { .grid-charts { grid-template-columns: 1fr; } }
+
+    /* Component: Cards & Panels */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    
+    .stat-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .stat-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .stat-label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+    .stat-trend { font-size: 0.75rem; font-weight: 700; color: var(--green); }
+
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .panel-title { font-size: 1rem; font-weight: 700; }
+    .panel-subtitle { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+
+    /* Component: Filters */
+    .filter-group { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    .filter-btn {
+      padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.75rem;
+      font-weight: 600; color: var(--text-muted); transition: all 0.2s ease;
+    }
+    .filter-btn.active { background: var(--surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
+
+    /* Component: Table System */
+    .table-responsive { overflow-x: auto; width: 100%; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .data-table th {
+      padding: 12px 16px; font-size: 0.7rem; font-weight: 700; color: var(--text-subtle);
+      text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
+    }
+    .data-table td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    .data-table tbody tr { transition: background 0.15s ease; cursor: pointer; }
+    .data-table tbody tr:hover { background: var(--bg); }
+
+    /* Component: Dynamic Badges */
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+    }
+    .badge-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge-status.new { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-status.contacted { background: var(--amber-light); color: var(--amber); }
+    .badge-status.closed { background: var(--green-light); color: var(--green); }
+
+    .tag-service {
+      font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: var(--radius-sm);
+    }
+    .tag-rcs { background: var(--purple-light); color: var(--purple); }
+    .tag-wa { background: var(--green-light); color: var(--green); }
+    .tag-trans { background: var(--primary-light); color: var(--primary-dark); }
+    .tag-promo { background: var(--amber-light); color: var(--amber); }
+    .tag-voice { background: var(--red-light); color: var(--red); }
+
+    /* Component: Action Buttons */
+    .table-actions { display: flex; gap: 8px; }
+    .btn-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted); transition: all 0.2s;
+    }
+    .btn-icon:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Component: Modal Architecture */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
+      z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-container {
+      background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 500px;
+      box-shadow: var(--shadow-lg); overflow: hidden; animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 24px; max-height: 70vh; overflow-y: auto; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; background: var(--bg); }
+
+    .detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 12px; font-size: 0.85rem; margin-bottom: 12px; }
+    .detail-label { font-weight: 700; color: var(--text-subtle); text-transform: uppercase; font-size: 0.7rem; }
+    .message-box { background: var(--bg); border-radius: var(--radius-md); padding: 12px; font-size: 0.85rem; line-height: 1.5; margin-top: 12px; }
+
+    /* Responsive Adjustments */
+    @media (max-width: 991px) {
+      .app-sidebar { transform: translateX(-100%); }
+      .app-sidebar.open { transform: translateX(0); }
+      .mobile-nav-toggle { display: block; }
+      .backdrop.show { display: block; }
+      .app-main { margin-left: 0; }
+      .topbar { padding: 16px; padding-left: 60px; }
+      .content-wrapper { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Toggle Button -->
+  <button class="mobile-nav-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div id="app-container">
+    
+    <!-- NAVIGATION SIDEBAR -->
+    <aside class="app-sidebar" id="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo"><i class="fa-solid fa-paper-plane"></i></div>
+        <div class="brand-title">Instavalue<span>SMS</span><sub>ADMIN CONSOLE</sub></div>
+      </div>
+
+      <span class="nav-group-label">Core Views</span>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#" data-view="overview"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
+        <li class="nav-item"><a href="#" data-view="enquiries" class="active"><i class="fa-solid fa-inbox"></i> Enquiries <span class="badge" id="badgeNewCount">0</span></a></li>
+        <li class="nav-item"><a href="#" data-view="companies"><i class="fa-solid fa-city"></i> Companies</a></li>
+        <li class="nav-item"><a href="#" data-view="services"><i class="fa-solid fa-cubes"></i> Services</a></li>
+      </ul>
+
+      <span class="nav-group-label">Channels</span>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#" data-view="channel" data-service="WhatsApp Business API"><i class="fa-brands fa-whatsapp"></i> WhatsApp API</a></li>
+        <li class="nav-item"><a href="#" data-view="channel" data-service="Rich Communication Service (RCS) Messaging"><i class="fa-solid fa-comments"></i> RCS Messaging</a></li>
+        <li class="nav-item"><a href="#" data-view="channel" data-service="Voice Call Solutions & IVR"><i class="fa-solid fa-phone-volume"></i> Voice / IVR</a></li>
+      </ul>
+
+      <span class="nav-group-label">Preferences</span>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#" data-view="settings"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+      </ul>
+
+      <div class="user-profile">
+        <div class="user-avatar" id="avatarDisplay">ST</div>
+        <div class="user-info">
+          <div class="user-name" id="userNameDisplay">Sales Team</div>
+          <div class="user-role">Administrator</div>
+        </div>
+      <a href="/index.html" id="logoutBtn" style="color:var(--text-subtle); display: inline-block;">
+  <i class="fa-solid fa-right-from-bracket"></i>
+</a>
+      </div>
+    </aside>
+
+    <!-- MAIN ROUTING WRAPPER -->
+    <main class="app-main">
+      <header class="topbar">
+        <h1 class="page-title" id="pageTitle">Enquiries Dashboard</h1>
+        <div class="topbar-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="globalSearch" placeholder="Search contacts, entities, emails...">
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-action btn-primary" id="btnExport"><i class="fa-solid fa-download"></i> Export Data</button>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        
+        <!-- VIEW: DASHBOARD (Overview/Enquiries/Channels) -->
+        <section id="viewDashboard">
+          <!-- Metric Analytics Grid -->
+          <div class="grid-stats" id="metricsRow">
+            <div class="card stat-card">
+              <div class="stat-card-header">
+                <span class="stat-label">Total Volume</span>
+                <div class="stat-icon" style="background:var(--primary-light); color:var(--primary-dark);"><i class="fa-solid fa-database"></i></div>
+              </div>
+              <div class="stat-val" id="metricTotal">0</div>
+              <div class="stat-trend" id="metricTotalSub">0 records</div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card-header">
+                <span class="stat-label">Action Required</span>
+                <div class="stat-icon" style="background:var(--amber-light); color:var(--amber);"><i class="fa-solid fa-clock"></i></div>
+              </div>
+              <div class="stat-val" id="metricNew">0</div>
+              <div class="stat-trend" style="color:var(--amber)" id="metricNewSub">0 pending</div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card-header">
+                <span class="stat-label">Conversion Rate</span>
+                <div class="stat-icon" style="background:var(--green-light); color:var(--green);"><i class="fa-solid fa-chart-line"></i></div>
+              </div>
+              <div class="stat-val" id="metricConversion">0%</div>
+              <div class="stat-trend" id="metricConversionSub">0 closed</div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card-header">
+                <span class="stat-label">Primary Driver</span>
+                <div class="stat-icon" style="background:var(--purple-light); color:var(--purple);"><i class="fa-solid fa-fire"></i></div>
+              </div>
+              <div class="stat-val" id="metricTopService" style="font-size:1.1rem; line-height:1.5;">—</div>
+              <div class="stat-trend" style="color:var(--purple)">Highest Interest</div>
+            </div>
+          </div>
+
+          <!-- Chart Visualization Grid -->
+          <div class="grid-charts" id="chartsRow">
+            <div class="card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Inbound Velocity</h2>
+                  <p class="panel-subtitle">Record submissions over time</p>
+                </div>
+              </div>
+              <div style="height: 220px;"><canvas id="chartVelocity"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Distribution</h2>
+                  <p class="panel-subtitle">Categorization by service category</p>
+                </div>
+              </div>
+              <div style="height: 220px;"><canvas id="chartDistribution"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Primary Data Table -->
+          <div class="card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="tableHeaderTitle">All Inquiries</h2>
+                <p class="panel-subtitle">Select an entry to open customer details</p>
+              </div>
+              <div class="filter-group" id="statusFilterGroup">
+                <button class="filter-btn active" data-status="all">All</button>
+                <button class="filter-btn" data-status="new">New</button>
+                <button class="filter-btn" data-status="contacted">Contacted</button>
+                <button class="filter-btn" data-status="closed">Closed</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Contact Entity</th>
+                    <th>Organization</th>
+                    <th>Requested Service</th>
+                    <th>Timestamp</th>
+                    <th>State</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="enquiriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: COMPANIES -->
+        <section id="viewCompanies" style="display: none;">
+          <div class="card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Corporate Directory</h2>
+                <p class="panel-subtitle">Aggregated metrics grouped by client organizations</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Company Name</th>
+                    <th>Associated Contacts</th>
+                    <th>Total Inquiries</th>
+                    <th>Latest Activity</th>
+                    <th>Current Status</th>
+                  </tr>
+                </thead>
+                <tbody id="companiesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SERVICES -->
+        <section id="viewServices" style="display: none;">
+          <div class="grid-stats" id="servicesCardsGrid"></div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="viewSettings" style="display: none;">
+          <div class="card" style="max-width: 500px;">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">System Configuration</h2>
+                <p class="panel-subtitle">Local operational configurations</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div>
+                <label style="display:block; font-size:0.75rem; font-weight:700; margin-bottom:6px;">ADMINISTRATOR NAME</label>
+                <input type="text" id="settingAdminName" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-md);">
+              </div>
+              <div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem;">
+                  <input type="checkbox" id="settingNotifications">
+                  Enable dynamic browser storage notifications
+                </label>
+              </div>
+              <button class="btn-action btn-primary" id="btnSaveSettings" style="width:fit-content;">Save Configuration</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL DIALOG -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalName">Customer Info</h3>
+        <button id="btnCloseModal" style="font-size:1.2rem; color:var(--text-subtle);">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid"><span class="detail-label">Company:</span><span id="modalCompany">—</span></div>
+        <div class="detail-grid"><span class="detail-label">Email:</span><span id="modalEmail">—</span></div>
+        <div class="detail-grid"><span class="detail-label">Phone:</span><span id="modalPhone">—</span></div>
+        <div class="detail-grid"><span class="detail-label">Service:</span><span id="modalService">—</span></div>
+        <div class="detail-grid"><span class="detail-label">Timestamp:</span><span id="modalDate">—</span></div>
+        <div class="detail-label" style="margin-top:16px;">Message Payload:</div>
+        <div class="message-box" id="modalMessage">—</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action" id="btnModalCall"><i class="fa-solid fa-phone"></i> Call</button>
+        <button class="btn-action btn-primary" id="btnModalEmail"><i class="fa-solid fa-envelope"></i> Email</button>
+        <button class="btn-action" id="btnModalCloseRecord">Mark Closed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Library Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <script>
+    /**
+     * MODULE: Storage Architecture Engine
+     */
+    const StorageEngine = (() => {
+      const STORAGE_KEY = 'instavalue_enquiries';
+      const SETTINGS_KEY = 'instavalue_admin_settings';
+
+      return {
+        getData: () => {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        },
+        setData: (data) => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        },
+        updateStatus: (id, newStatus) => {
+          const data = StorageEngine.getData();
+          const target = data.find(item => item.id === id);
+          if (target) {
+            target.status = newStatus;
+            StorageEngine.setData(data);
+          }
+          return data;
+        },
+        getSettings: () => {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          return raw ? JSON.parse(raw) : { adminName: 'Sales Team', notify: false };
+        },
+        setSettings: (settings) => {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+      };
+    })();
+
+    /**
+     * MODULE: Global Metadata Definitions
+     */
+    const META_MAPS = {
+      services: {
+        'Rich Communication Service (RCS) Messaging': { short: 'RCS', cls: 'tag-rcs' },
+        'WhatsApp Business API': { short: 'WhatsApp', cls: 'tag-wa' },
+        'Transactional Bulk SMS / OTPs': { short: 'Transactional', cls: 'tag-trans' },
+        'Promotional Bulk SMS Campaigns': { short: 'Promotional', cls: 'tag-promo' },
+        'Voice Call Solutions & IVR': { short: 'Voice/IVR', cls: 'tag-voice' }
+      }
+    };
+
+    /**
+     * MODULE: Application Controller & State
+     */
+    const App = (() => {
+      let state = {
+        records: [],
+        activeView: 'enquiries',
+        activeStatusFilter: 'all',
+        activeServiceFilter: null,
+        searchQuery: '',
+        charts: { velocity: null, distribution: null }
+      };
+
+      // Initialization
+      function init() {
+        state.records = StorageEngine.getData();
+        bindEvents();
+        syncUserSettings();
+        render();
+      }
+
+      function syncUserSettings() {
+        const settings = StorageEngine.getSettings();
+        document.getElementById('userNameDisplay').textContent = settings.adminName;
+        document.getElementById('avatarDisplay').textContent = settings.adminName
+          .split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      }
+
+      // Event Binding Router
+      function bindEvents() {
+        // Navigation Switching
+        document.querySelectorAll('.nav-item a').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelectorAll('.nav-item a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+
+            state.activeView = link.dataset.view;
+            state.activeServiceFilter = link.dataset.service || null;
+            
+            // Adjust UI layout based on route context
+            const pageTitleEl = document.getElementById('pageTitle');
+            pageTitleEl.textContent = link.textContent.trim();
+
+            render();
+            closeMobileNav();
+          });
+        });
+
+        // Mobile Nav Handlers
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('backdrop');
+        document.getElementById('menuToggle').addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', closeMobileNav);
+
+        function closeMobileNav() {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('show');
+        }
+
+        // Table Status Filter Group
+        document.getElementById('statusFilterGroup').addEventListener('click', (e) => {
+          if (e.target.classList.contains('filter-btn')) {
+            document.querySelectorAll('#statusFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            state.activeStatusFilter = e.target.dataset.status;
+            renderTable();
+          }
+        });
+
+        // Global Search Bar
+        document.getElementById('globalSearch').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value.toLowerCase();
+          renderTable();
+        });
+
+        // CSV Exporter
+        document.getElementById('btnExport').addEventListener('click', exportCSV);
+
+        // Settings View Actions
+        document.getElementById('btnSaveSettings').addEventListener('click', () => {
+          const name = document.getElementById('settingAdminName').value.trim() || 'Sales Team';
+          const notify = document.getElementById('settingNotifications').checked;
+          StorageEngine.setSettings({ adminName: name, notify });
+          syncUserSettings();
+          alert('Configuration saved.');
+        });
+
+        // Logout Event Simulation
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          alert('Session Terminated. Returning to main portal.');
+          window.location.href = 'index.html';
+        });
+
+        // Cross-Tab Data Synchronizer
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'instavalue_enquiries') {
+            state.records = StorageEngine.getData();
+            render();
+          }
+        });
+
+        // Modal Dialog Elements
+        document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+          if (e.target.id === 'detailModal') closeModal();
+        });
+      }
+
+      // Application Render Pipeline
+      function render() {
+        // Toggle view containers
+        document.getElementById('viewDashboard').style.display = ['overview', 'enquiries', 'channel'].includes(state.activeView) ? 'block' : 'none';
+        document.getElementById('viewCompanies').style.display = state.activeView === 'companies' ? 'block' : 'none';
+        document.getElementById('viewServices').style.display = state.activeView === 'services' ? 'block' : 'none';
+        document.getElementById('viewSettings').style.display = state.activeView === 'settings' ? 'block' : 'none';
+
+        // Adjust visibility depending on channel view
+        const isChannel = state.activeView === 'channel';
+        document.getElementById('metricsRow').style.display = isChannel ? 'none' : 'grid';
+        document.getElementById('chartsRow').style.display = isChannel ? 'none' : 'grid';
+
+        if (state.activeView === 'companies') renderCompanies();
+        else if (state.activeView === 'services') renderServices();
+        else if (state.activeView === 'settings') {
+          const s = StorageEngine.getSettings();
+          document.getElementById('settingAdminName').value = s.adminName;
+          document.getElementById('settingNotifications').checked = s.notify;
+        } else {
+          renderMetrics();
+          renderCharts();
+          renderTable();
+        }
+      }
+
+      // Render Dashboard Metrics
+      function renderMetrics() {
+        const total = state.records.length;
+        const pending = state.records.filter(r => r.status === 'new').length;
+        const closed = state.records.filter(r => r.status === 'closed').length;
+        const conversion = total ? Math.round((closed / total) * 100) : 0;
+
+        // Count services
+        const counts = {};
+        state.records.forEach(r => counts[r.service] = (counts[r.service] || 0) + 1);
+        const topService = Object.keys(counts).sort((a,b) => counts[b] - counts[a])[0];
+
+        document.getElementById('badgeNewCount').textContent = `${pending} new`;
+        document.getElementById('metricTotal').textContent = total;
+        document.getElementById('metricTotalSub').textContent = `${total} aggregate`;
+        document.getElementById('metricNew').textContent = pending;
+        document.getElementById('metricNewSub').textContent = `${pending} unhandled`;
+        document.getElementById('metricConversion').textContent = `${conversion}%`;
+        document.getElementById('metricConversionSub').textContent = `${closed} resolved`;
+        
+        const topMeta = META_MAPS.services[topService];
+        document.getElementById('metricTopService').textContent = topMeta ? topMeta.short : (topService || '—');
+      }
+
+      // Render Filtering Table
+      function renderTable() {
+        const tbody = document.getElementById('enquiriesTableBody');
+        tbody.innerHTML = '';
+
+        const filtered = state.records.filter(r => {
+          const matchesStatus = state.activeStatusFilter === 'all' || r.status === state.activeStatusFilter;
+          const matchesService = !state.activeServiceFilter || r.service === state.activeServiceFilter;
+          const name = `${r.fname} ${r.lname}`.toLowerCase();
+          const matchesSearch = !state.searchQuery || 
+                                name.includes(state.searchQuery) || 
+                                (r.company || '').toLowerCase().includes(state.searchQuery) ||
+                                r.email.toLowerCase().includes(state.searchQuery);
+          return matchesStatus && matchesService && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-subtle); padding: 30px;">No records match criteria.</td></tr>`;
+          return;
+        }
+
+        filtered.forEach(r => {
+          const tr = document.createElement('tr');
+          const meta = META_MAPS.services[r.service] || { short: r.service, cls: 'tag-trans' };
+          
+          tr.innerHTML = `
+            <td>
+              <div style="font-weight:700;">${r.fname} ${r.lname}</div>
+              <div style="font-size:0.75rem; color:var(--text-subtle);">${r.email}</div>
+            </td>
+            <td style="color:var(--text-muted);">${r.company || '—'}</td>
+            <td><span class="tag-service ${meta.cls}">${meta.short}</span></td>
+            <td style="font-size:0.78rem; color:var(--text-subtle);">${r.date}</td>
+            <td><span class="badge-status ${r.status}">${r.status}</span></td>
+            <td>
+              <div class="table-actions">
+                <button class="btn-icon" data-action="view" data-id="${r.id}"><i class="fa-regular fa-eye"></i></button>
+                <button class="btn-icon" data-action="call" data-phone="${r.phone || ''}"><i class="fa-solid fa-phone"></i></button>
+              </div>
+            </td>
+          `;
+
+          tr.addEventListener('click', (e) => {
+            if (!e.target.closest('.btn-icon')) openModal(r.id);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        // Attach action handlers
+        tbody.querySelectorAll('[data-action="view"]').forEach(btn => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); openModal(btn.dataset.id); });
+        });
+        tbody.querySelectorAll('[data-action="call"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btn.dataset.phone) window.location.href = `tel:${btn.dataset.phone.replace(/\s/g, '')}`;
+          });
+        });
+      }
+
+      // Companies Aggregation View
+      function renderCompanies() {
+        const tbody = document.getElementById('companiesTableBody');
+        tbody.innerHTML = '';
+
+        const groups = {};
+        state.records.forEach(r => {
+          const key = r.company && r.company.trim() ? r.company.trim() : 'Unspecified Entities';
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(r);
+        });
+
+        Object.keys(groups).forEach(company => {
+          const records = groups[company];
+          const contacts = [...new Set(records.map(r => `${r.fname} ${r.lname}`))].join(', ');
+          const latest = records[0];
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700;">${company}</td>
+            <td style="color:var(--text-muted);">${contacts}</td>
+            <td style="font-weight:600;">${records.length}</td>
+            <td style="font-size:0.78rem; color:var(--text-subtle);">${latest.date}</td>
+            <td><span class="badge-status ${latest.status}">${latest.status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Services Cards View
+      function renderServices() {
+        const grid = document.getElementById('servicesCardsGrid');
+        grid.innerHTML = '';
+
+        const counts = {};
+        state.records.forEach(r => counts[r.service] = (counts[r.service] || 0) + 1);
+
+        Object.keys(META_MAPS.services).forEach(serviceKey => {
+          const meta = META_MAPS.services[serviceKey];
+          const count = counts[serviceKey] || 0;
+
+          const card = document.createElement('div');
+          card.className = 'card stat-card';
+          card.innerHTML = `
+            <div class="stat-card-header">
+              <span class="tag-service ${meta.cls}">${meta.short}</span>
+              <i class="fa-solid fa-chart-simple" style="color:var(--text-subtle)"></i>
+            </div>
+            <div class="stat-val">${count}</div>
+            <div class="stat-label">${serviceKey}</div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Chart.js Implementations
+      function renderCharts() {
+        // Line Velocity Chart
+        const ctxVel = document.getElementById('chartVelocity').getContext('2d');
+        if (state.charts.velocity) state.charts.velocity.destroy();
+
+        const timeline = {};
+        state.records.forEach(r => {
+          const day = r.date.split(',')[0] || 'Unknown';
+          timeline[day] = (timeline[day] || 0) + 1;
+        });
+
+        state.charts.velocity = new Chart(ctxVel, {
+          type: 'line',
+          data: {
+            labels: Object.keys(timeline).length ? Object.keys(timeline) : ['Day 1', 'Day 2'],
+            datasets: [{
+              data: Object.values(timeline).length ? Object.values(timeline) : [0, 0],
+              borderColor: '#0ea5e9',
+              backgroundColor: 'rgba(14, 165, 233, 0.1)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { ticks: { precision: 0 } }
+            }
+          }
+        });
+
+        // Doughnut Chart
+        const ctxDist = document.getElementById('chartDistribution').getContext('2d');
+        if (state.charts.distribution) state.charts.distribution.destroy();
+
+        const serviceCounts = Object.keys(META_MAPS.services).map(key => {
+          return state.records.filter(r => r.service === key).length;
+        });
+
+        state.charts.distribution = new Chart(ctxDist, {
+          type: 'doughnut',
+          data: {
+            labels: ['RCS', 'WhatsApp', 'Transactional', 'Promotional', 'Voice'],
+            datasets: [{
+              data: serviceCounts.some(v => v > 0) ? serviceCounts : [1,1,1,1,1],
+              backgroundColor: ['#8b5cf6', '#10b981', '#0ea5e9', '#f59e0b', '#ef4444']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+
+      // Modal Dialog Logic
+      function openModal(id) {
+        const record = state.records.find(r => r.id === id);
+        if (!record) return;
+
+        document.getElementById('modalName').textContent = `${record.fname} ${record.lname}`;
+        document.getElementById('modalCompany').textContent = record.company || '—';
+        document.getElementById('modalEmail').textContent = record.email;
+        document.getElementById('modalPhone').textContent = record.phone || 'Not Available';
+        document.getElementById('modalService').textContent = record.service;
+        document.getElementById('modalDate').textContent = record.date;
+        document.getElementById('modalMessage').textContent = record.message || 'No text content provided.';
+
+        // Automatic Status update to 'contacted' on view
+        if (record.status === 'new') {
+          state.records = StorageEngine.updateStatus(id, 'contacted');
+          renderMetrics();
+          renderTable();
+        }
+
+        document.getElementById('btnModalCall').onclick = () => {
+          if (record.phone) window.location.href = `tel:${record.phone.replace(/\s/g, '')}`;
+        };
+        document.getElementById('btnModalEmail').onclick = () => {
+          window.location.href = `mailto:${record.email}?subject=Inquiry Response`;
+        };
+        document.getElementById('btnModalCloseRecord').onclick = () => {
+          state.records = StorageEngine.updateStatus(id, 'closed');
+          closeModal();
+          render();
+        };
+
+        document.getElementById('detailModal').classList.add('active');
+      }
+
+      function closeModal() {
+        document.getElementById('detailModal').classList.remove('active');
+      }
+
+      // CSV Export Generator
+      function exportCSV() {
+        if (!state.records.length) return alert('No records available to export.');
+        
+        const headers = ['First Name', 'Last Name', 'Company', 'Email', 'Phone', 'Service', 'Message', 'Status', 'Date'];
+        const rows = state.records.map(r => [
+          r.fname, r.lname, r.company, r.email, r.phone, r.service, 
+          `"${(r.message || '').replace(/"/g, '""')}"`, r.status, r.date
+        ]);
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `enquiries_export_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      return { init };
+    })();
+
+    // Application Lifecycle Entry Point
+    document.addEventListener('DOMContentLoaded', App.init);
+  </script>
+</body>
+</html>
